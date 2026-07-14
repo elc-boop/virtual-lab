@@ -1,0 +1,1243 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>معمل افتراضي — تفاعلات الأحماض والقواعد</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --blue-deep: #0a2540;
+    --blue-mid:  #185FA5;
+    --blue-bright: #378ADD;
+    --blue-light: #E6F1FB;
+    --teal:      #1D9E75;
+    --teal-light: #EAF3DE;
+    --amber:     #BA7517;
+    --amber-light: #FAEEDA;
+    --red:       #E24B4A;
+    --red-light: #FCEBEB;
+    --purple:    #534AB7;
+    --purple-light: #EEEDFE;
+    --surface:   #f8f9fc;
+    --surface2:  #ffffff;
+    --border:    rgba(10,37,64,0.10);
+    --border2:   rgba(10,37,64,0.18);
+    --text-1:    #0a2540;
+    --text-2:    #4a5568;
+    --text-3:    #8896aa;
+    --radius-sm: 8px;
+    --radius-md: 14px;
+    --radius-lg: 20px;
+    --shadow-sm: 0 1px 4px rgba(10,37,64,0.07);
+    --shadow-md: 0 4px 20px rgba(10,37,64,0.10);
+    --shadow-lg: 0 12px 40px rgba(10,37,64,0.14);
+    --mono: 'JetBrains Mono', monospace;
+    --sans: 'IBM Plex Sans Arabic', sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: var(--sans);
+    background: var(--surface);
+    color: var(--text-1);
+    min-height: 100vh;
+    direction: rtl;
+  }
+
+  /* ── TOP NAV ── */
+  nav {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(255,255,255,0.88);
+    backdrop-filter: blur(14px);
+    border-bottom: 0.5px solid var(--border);
+    padding: 0 1.5rem;
+    display: flex; align-items: center; justify-content: space-between;
+    height: 58px;
+  }
+  .nav-brand { display: flex; align-items: center; gap: 10px; }
+  .nav-icon {
+    width: 32px; height: 32px; border-radius: 8px;
+    background: linear-gradient(135deg, #185FA5, #1D9E75);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+  }
+  .nav-title { font-size: 15px; font-weight: 600; color: var(--blue-deep); }
+  .nav-pills { display: flex; gap: 4px; }
+  .nav-pill {
+    font-size: 12px; padding: 5px 14px; border-radius: 20px;
+    border: none; cursor: pointer; font-family: var(--sans);
+    background: transparent; color: var(--text-2);
+    transition: all 0.18s;
+  }
+  .nav-pill.active, .nav-pill:hover { background: var(--blue-light); color: var(--blue-mid); }
+  .nav-pill.done { background: var(--teal-light); color: var(--teal); }
+  @media (max-width: 540px) {
+    .nav-pills { display: none; }
+  }
+
+  /* ── HERO ── */
+  .hero {
+    background: linear-gradient(145deg, var(--blue-deep) 0%, #0d3460 60%, #1a4a7a 100%);
+    padding: 3.5rem 1.5rem 2.5rem;
+    position: relative; overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse 60% 80% at 80% 50%, rgba(26,74,122,0.6) 0%, transparent 70%),
+                radial-gradient(circle 300px at 10% 80%, rgba(29,158,117,0.12) 0%, transparent 60%);
+  }
+  .hero-content { position: relative; max-width: 760px; margin: 0 auto; }
+  .hero-badges { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 1.25rem; }
+  .badge {
+    font-size: 11px; font-weight: 500; padding: 3px 12px; border-radius: 20px;
+    display: inline-flex; align-items: center; gap: 5px;
+  }
+  .badge-blue { background: rgba(55,138,221,0.20); color: #85B7EB; border: 0.5px solid rgba(55,138,221,0.30); }
+  .badge-teal { background: rgba(29,158,117,0.20); color: #5DCAA5; border: 0.5px solid rgba(29,158,117,0.30); }
+  .badge-amber { background: rgba(186,117,23,0.20); color: #FAC775; border: 0.5px solid rgba(186,117,23,0.30); }
+  .hero h1 {
+    font-size: clamp(1.6rem, 4vw, 2.4rem); font-weight: 600;
+    color: #fff; line-height: 1.3; margin-bottom: 0.75rem;
+  }
+  .hero p {
+    font-size: clamp(13px, 2.5vw, 15px); color: rgba(255,255,255,0.65);
+    line-height: 1.7; max-width: 520px;
+  }
+  .hero-stats {
+    display: flex; gap: 1.5rem; margin-top: 2rem; flex-wrap: wrap;
+  }
+  .hero-stat { }
+  .hero-stat .val { font-size: 22px; font-weight: 600; color: #fff; }
+  .hero-stat .lbl { font-size: 11px; color: rgba(255,255,255,0.5); margin-top: 2px; }
+
+  /* ── PROGRESS BAR ── */
+  .progress-wrap {
+    background: var(--surface2); border-bottom: 0.5px solid var(--border);
+    padding: 0.75rem 1.5rem;
+    display: flex; align-items: center; gap: 1rem;
+  }
+  .progress-track {
+    flex: 1; height: 5px; background: var(--border);
+    border-radius: 10px; overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%; background: linear-gradient(90deg, var(--blue-mid), var(--teal));
+    border-radius: 10px; transition: width 0.45s cubic-bezier(.4,0,.2,1);
+    width: 25%;
+  }
+  .progress-label { font-size: 12px; color: var(--text-3); white-space: nowrap; }
+
+  /* ── MAIN LAYOUT ── */
+  .main { max-width: 900px; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+
+  /* ── SECTION ── */
+  .section { display: none; }
+  .section.visible { display: block; animation: fadeIn 0.3s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+  /* ── CARDS ── */
+  .card {
+    background: var(--surface2); border: 0.5px solid var(--border);
+    border-radius: var(--radius-lg); padding: 1.5rem;
+    box-shadow: var(--shadow-sm); margin-bottom: 1rem;
+  }
+  .card-title {
+    font-size: 13px; font-weight: 500; color: var(--text-3);
+    margin-bottom: 1rem; display: flex; align-items: center; gap: 6px;
+  }
+  .card-title::before {
+    content: ''; display: block;
+    width: 3px; height: 14px; border-radius: 2px;
+    background: var(--blue-mid);
+  }
+
+  /* ── SCENARIO BOX ── */
+  .scenario {
+    background: linear-gradient(135deg, var(--blue-deep), #1a3a6b);
+    border-radius: var(--radius-md); padding: 1.25rem 1.5rem;
+    margin-bottom: 1.25rem; position: relative; overflow: hidden;
+  }
+  .scenario::after {
+    content: '⚗️'; position: absolute; left: 1.5rem; top: 50%;
+    transform: translateY(-50%); font-size: 48px; opacity: 0.08;
+  }
+  .scenario-tag { font-size: 10px; color: #85B7EB; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 8px; }
+  .scenario p { font-size: 14px; color: rgba(255,255,255,0.85); line-height: 1.75; }
+
+  /* ── BLOOM OUTCOMES ── */
+  .outcomes-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin-bottom: 1.5rem; }
+  .outcome {
+    border-radius: var(--radius-md); padding: 1rem;
+    border: 0.5px solid var(--border); transition: transform 0.18s, box-shadow 0.18s;
+  }
+  .outcome:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+  .bloom-tag {
+    font-size: 10px; font-weight: 600; padding: 3px 10px;
+    border-radius: 20px; margin-bottom: 8px; display: inline-block; letter-spacing: 0.04em;
+  }
+  .bl-1 { background: var(--blue-light); color: var(--blue-mid); }
+  .bl-2 { background: var(--teal-light); color: var(--teal); }
+  .bl-3 { background: var(--amber-light); color: var(--amber); }
+  .bl-4 { background: #FAECE7; color: #712B13; }
+  .bl-5 { background: var(--purple-light); color: var(--purple); }
+  .bl-6 { background: #FDE8EF; color: #9D174D; }
+  .outcome p { font-size: 12px; color: var(--text-2); line-height: 1.55; }
+
+  /* ── SIMULATION ── */
+  .sim-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 1rem; margin-bottom: 1rem;
+  }
+  @media (max-width: 600px) { .sim-grid { grid-template-columns: 1fr; } }
+
+  /* controls */
+  .control-group { margin-bottom: 1rem; }
+  .control-group label {
+    font-size: 12px; color: var(--text-3); display: flex;
+    justify-content: space-between; margin-bottom: 6px;
+  }
+  .control-group label span { font-weight: 500; color: var(--text-1); }
+  select, input[type=range] { width: 100%; }
+  select {
+    font-family: var(--sans); font-size: 13px;
+    padding: 8px 10px; border-radius: var(--radius-sm);
+    border: 0.5px solid var(--border2); background: var(--surface);
+    color: var(--text-1); cursor: pointer;
+    appearance: none; -webkit-appearance: none;
+  }
+  input[type=range] {
+    -webkit-appearance: none; height: 4px;
+    background: var(--border2); border-radius: 4px; cursor: pointer; margin-top: 4px;
+  }
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none; width: 18px; height: 18px;
+    border-radius: 50%; background: var(--blue-mid);
+    border: 3px solid white; box-shadow: 0 1px 6px rgba(24,95,165,0.35);
+  }
+
+  /* beaker panel */
+  .beaker-panel {
+    display: flex; flex-direction: column; align-items: center;
+    gap: 10px;
+  }
+  .ph-readout {
+    text-align: center;
+    background: var(--surface); border-radius: var(--radius-md);
+    padding: 0.875rem 1.25rem; border: 0.5px solid var(--border); width: 100%;
+  }
+  .ph-big { font-size: 38px; font-weight: 600; font-family: var(--mono); transition: color 0.4s; }
+  .ph-lbl { font-size: 11px; color: var(--text-3); margin-top: 2px; }
+
+  .ph-scale { width: 100%; }
+  .ph-bar {
+    height: 20px; border-radius: 10px;
+    background: linear-gradient(to left,
+      #3C3489 0%, #534AB7 10%, #185FA5 22%, #1D9E75 36%,
+      #639922 50%, #EF9F27 65%, #E24B4A 82%, #A32D2D 100%);
+    position: relative; margin: 6px 0;
+  }
+  .ph-pointer {
+    position: absolute; top: -5px; width: 8px; height: 30px;
+    background: var(--blue-deep); border-radius: 4px;
+    transition: left 0.5s cubic-bezier(.4,0,.2,1);
+    transform: translateX(50%);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+  }
+  .ph-scale-nums {
+    display: flex; justify-content: space-between;
+    font-size: 10px; color: var(--text-3); padding: 0 2px;
+  }
+
+  /* equation display */
+  .eq-box {
+    font-family: var(--mono); font-size: 13px;
+    background: var(--blue-deep); color: #85B7EB;
+    border-radius: var(--radius-sm); padding: 0.75rem 1rem;
+    margin-bottom: 0.875rem; line-height: 1.6;
+  }
+
+  /* metrics */
+  .metrics-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 1rem; }
+  .metric-card {
+    flex: 1; min-width: 80px;
+    background: var(--surface); border-radius: var(--radius-md);
+    padding: 0.875rem 0.75rem; text-align: center;
+    border: 0.5px solid var(--border);
+  }
+  .metric-val { font-size: 18px; font-weight: 600; color: var(--text-1); font-family: var(--mono); }
+  .metric-lbl { font-size: 10px; color: var(--text-3); margin-top: 3px; }
+
+  /* curve */
+  .curve-wrap {
+    background: var(--surface2); border-radius: var(--radius-md);
+    padding: 1rem; border: 0.5px solid var(--border);
+  }
+  .curve-title { font-size: 12px; color: var(--text-3); margin-bottom: 8px; }
+  canvas { width: 100%; display: block; }
+
+  /* feedback */
+  .feedback {
+    border-radius: var(--radius-md); padding: 0.875rem 1rem;
+    font-size: 13px; line-height: 1.6; display: none;
+    animation: fadeIn 0.2s ease;
+  }
+  .feedback.visible { display: flex; align-items: flex-start; gap: 8px; }
+  .feedback.info    { background: var(--blue-light); color: #042C53; border: 0.5px solid rgba(24,95,165,0.2); }
+  .feedback.success { background: var(--teal-light); color: #085041; border: 0.5px solid rgba(29,158,117,0.25); }
+  .feedback.danger  { background: var(--red-light);  color: #501313; border: 0.5px solid rgba(226,75,74,0.25); }
+  .feedback-icon { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+
+  /* ── BUTTONS ── */
+  .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 1rem; }
+  .btn-primary {
+    background: var(--blue-mid); color: #fff; border: none;
+    border-radius: var(--radius-sm); padding: 10px 20px;
+    font-size: 13px; font-weight: 500; font-family: var(--sans);
+    cursor: pointer; transition: all 0.18s; display: flex; align-items: center; gap: 6px;
+  }
+  .btn-primary:hover { background: #0C447C; transform: translateY(-1px); box-shadow: 0 4px 12px rgba(24,95,165,0.3); }
+  .btn-primary:active { transform: scale(0.97); }
+  .btn-secondary {
+    background: var(--surface2); color: var(--text-1);
+    border: 0.5px solid var(--border2); border-radius: var(--radius-sm);
+    padding: 10px 18px; font-size: 13px; font-family: var(--sans);
+    cursor: pointer; transition: all 0.18s;
+  }
+  .btn-secondary:hover { background: var(--surface); }
+  .btn-run {
+    background: linear-gradient(135deg, var(--teal), #0F6E56);
+    color: #fff; border: none; border-radius: var(--radius-sm);
+    padding: 10px 20px; font-size: 13px; font-weight: 500; font-family: var(--sans);
+    cursor: pointer; transition: all 0.18s;
+  }
+  .btn-run:hover { transform: translateY(-1px); box-shadow: 0 4px 14px rgba(29,158,117,0.35); }
+
+  /* ── QUIZ ── */
+  .quiz-q { font-size: 15px; font-weight: 500; color: var(--text-1); line-height: 1.65; margin-bottom: 1.25rem; }
+  .quiz-opts { display: flex; flex-direction: column; gap: 8px; }
+  .quiz-opt {
+    background: var(--surface); border: 0.5px solid var(--border2);
+    border-radius: var(--radius-sm); padding: 12px 16px;
+    font-size: 13px; cursor: pointer; font-family: var(--sans);
+    text-align: right; color: var(--text-1); transition: all 0.18s;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .quiz-opt::before {
+    content: attr(data-idx);
+    width: 24px; height: 24px; border-radius: 50%; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 500;
+    background: var(--border); color: var(--text-3);
+    transition: all 0.18s;
+  }
+  .quiz-opt:hover { border-color: var(--blue-mid); background: var(--blue-light); }
+  .quiz-opt:hover::before { background: var(--blue-mid); color: #fff; }
+  .quiz-opt.correct { background: var(--teal-light); border-color: var(--teal); color: #085041; }
+  .quiz-opt.correct::before { background: var(--teal); color: #fff; }
+  .quiz-opt.wrong { background: var(--red-light); border-color: var(--red); color: #501313; }
+  .quiz-opt.wrong::before { background: var(--red); color: #fff; }
+  .quiz-opt.reveal { background: var(--teal-light); border-color: var(--teal); color: #085041; }
+
+  /* score */
+  .score-wrap { text-align: center; padding: 1.5rem; }
+  .score-ring {
+    width: 100px; height: 100px; border-radius: 50%;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    margin: 0 auto 1.25rem; font-size: 28px; font-weight: 600; font-family: var(--mono);
+    transition: all 0.3s;
+  }
+  .ring-hi  { background: var(--teal-light); color: #085041; border: 3px solid var(--teal); }
+  .ring-mid { background: var(--amber-light); color: #633806; border: 3px solid var(--amber); }
+  .ring-lo  { background: var(--red-light);   color: #501313; border: 3px solid var(--red); }
+  .score-msg { font-size: 16px; font-weight: 500; margin-bottom: 6px; }
+  .score-sub { font-size: 13px; color: var(--text-3); }
+
+  /* ── MOODLE ── */
+  .moodle-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+  .moodle-card {
+    background: var(--surface); border-radius: var(--radius-md);
+    padding: 1.125rem; border: 0.5px solid var(--border);
+    transition: all 0.18s;
+  }
+  .moodle-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); border-color: var(--border2); }
+  .moodle-tag {
+    font-size: 10px; font-weight: 600; padding: 3px 10px;
+    border-radius: 20px; margin-bottom: 10px; display: inline-block;
+  }
+  .mt-scorm   { background: var(--blue-light); color: var(--blue-mid); }
+  .mt-lti     { background: var(--purple-light); color: var(--purple); }
+  .mt-xapi    { background: var(--amber-light); color: var(--amber); }
+  .mt-grade   { background: var(--teal-light); color: var(--teal); }
+  .mt-adapt   { background: #FAECE7; color: #712B13; }
+  .mt-analytics { background: #FAEEDA; color: #633806; }
+  .moodle-card h4 { font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+  .moodle-card p  { font-size: 12px; color: var(--text-2); line-height: 1.6; }
+
+  /* roadmap */
+  .roadmap { list-style: none; }
+  .roadmap li {
+    padding: 0.875rem 1rem; border-radius: var(--radius-md);
+    display: flex; align-items: flex-start; gap: 12px;
+    margin-bottom: 6px; border: 0.5px solid var(--border);
+    font-size: 13px; line-height: 1.55; background: var(--surface);
+  }
+  .rd-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; margin-top: 4px; }
+
+  /* ── MOBILE NAV (bottom) ── */
+  .bottom-nav {
+    display: none;
+    position: fixed; bottom: 0; left: 0; right: 0;
+    background: rgba(255,255,255,0.95);
+    backdrop-filter: blur(12px);
+    border-top: 0.5px solid var(--border);
+    padding: 6px 0 env(safe-area-inset-bottom, 6px);
+    z-index: 100;
+  }
+  .bottom-nav-inner { display: flex; justify-content: space-around; }
+  .bn-btn {
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+    padding: 6px 12px; border: none; background: transparent;
+    font-family: var(--sans); cursor: pointer; border-radius: var(--radius-sm);
+    transition: all 0.15s; flex: 1;
+  }
+  .bn-btn .bn-icon { font-size: 20px; }
+  .bn-btn .bn-label { font-size: 10px; color: var(--text-3); }
+  .bn-btn.active .bn-label { color: var(--blue-mid); }
+  .bn-btn.done .bn-label { color: var(--teal); }
+  @media (max-width: 540px) {
+    .bottom-nav { display: block; }
+    .main { padding-bottom: 6rem; }
+  }
+
+  /* ── ANIMATIONS ── */
+  @keyframes bubbleRise {
+    0%   { transform: translateY(0) scale(1); opacity: 0.5; }
+    100% { transform: translateY(-30px) scale(0.5); opacity: 0; }
+  }
+  .bubble { animation: bubbleRise 1.2s ease-in infinite; }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-brand">
+    <div class="nav-icon">⚗️</div>
+    <div>
+      <div class="nav-title">معمل افتراضي — CHEM 201</div>
+    </div>
+  </div>
+  <div class="nav-pills" id="nav-pills">
+    <button class="nav-pill active" onclick="goPhase(0)" id="np0">🎯 نواتج التعلم</button>
+    <button class="nav-pill" onclick="goPhase(1)" id="np1">🔬 المحاكاة</button>
+    <button class="nav-pill" onclick="goPhase(2)" id="np2">🏆 التحدي الختامي</button>
+    <button class="nav-pill" onclick="goPhase(3)" id="np3">📝 التقييم</button>
+    <button class="nav-pill" onclick="goPhase(4)" id="np4">🏛️ Moodle</button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-content">
+    <div class="hero-badges">
+      <span class="badge badge-blue">🔬 Virtual Lab</span>
+      <span class="badge badge-teal">✅ Inquiry-Based Learning</span>
+      <span class="badge badge-amber">🎓 University Level</span>
+    </div>
+    <h1>تفاعلات الأحماض والقواعد<br>Acid–Base Reactions</h1>
+    <p>محاكاة تفاعلية جامعية تعتمد على التعلم النشط — استكشف، جرّب، وتعلّم من خلال تجربة حقيقية في بيئة آمنة.</p>
+    <div class="hero-stats">
+      <div class="hero-stat"><div class="val">5</div><div class="lbl">مراحل تعليمية</div></div>
+      <div class="hero-stat"><div class="val">6</div><div class="lbl">مستويات بلوم</div></div>
+      <div class="hero-stat"><div class="val">6</div><div class="lbl">أسئلة تقييم فوري</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- PROGRESS -->
+<div class="progress-wrap">
+  <div class="progress-track"><div class="progress-fill" id="prog"></div></div>
+  <div class="progress-label">المرحلة <span id="cur-phase">1</span> من 5</div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- ══ PHASE 0: OUTCOMES ══ -->
+  <div class="section visible" id="sec0">
+    <div class="scenario">
+      <div class="scenario-tag">📖 السيناريو التعليمي</div>
+      <p>أنتَ كيميائي في مختبر صناعي. طُلب منك تحديد تركيز محلول حمضي مجهول باستخدام تقنية المعايرة. عليك فهم تفاعلات الأحماض مع القواعد، وتحليل منحنى المعايرة، واتخاذ قرار علمي دقيق.</p>
+    </div>
+
+    <div class="card">
+      <div class="card-title">نواتج التعلم — تصنيف بلوم المُحدَّث</div>
+      <div class="outcomes-grid">
+        <div class="outcome" style="background:#f0f7ff;">
+          <span class="bloom-tag bl-1">تذكّر</span>
+          <p>يعرّف الحمض والقاعدة وفق نظريتَي Arrhenius وBrønsted–Lowry</p>
+        </div>
+        <div class="outcome" style="background:#f0fbf5;">
+          <span class="bloom-tag bl-2">فهم</span>
+          <p>يشرح مفهوم pH والعلاقة اللوغاريتمية بتركيز أيون الهيدروجين</p>
+        </div>
+        <div class="outcome" style="background:#fffbf0;">
+          <span class="bloom-tag bl-3">تطبيق</span>
+          <p>يُجري محاكاة المعايرة ويسجّل البيانات عند نقطة التكافؤ</p>
+        </div>
+        <div class="outcome" style="background:#fff7f3;">
+          <span class="bloom-tag bl-4">تحليل</span>
+          <p>يفسّر منحنى pH ويحدّد نقطة الانعطاف وسبب التغير المفاجئ</p>
+        </div>
+        <div class="outcome" style="background:#f5f0ff;">
+          <span class="bloom-tag bl-5">تقييم</span>
+          <p>يختار المؤشر الكيميائي المناسب ويبرّر اختياره بالدليل الحسابي</p>
+        </div>
+        <div class="outcome" style="background:#fdf0f5;">
+          <span class="bloom-tag bl-6">إبداع</span>
+          <p>يصمّم بروتوكول معايرة لتحديد هوية عيّنة مجهولة (نوعها وتركيزها) في التحدي الختامي</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn-primary" onclick="goPhase(1)">ابدأ المحاكاة →</button>
+    </div>
+  </div>
+
+  <!-- ══ PHASE 1: SIMULATION ══ -->
+  <div class="section" id="sec1">
+    <div class="sim-grid">
+      <!-- Controls -->
+      <div class="card">
+        <div class="card-title">ضبط المتغيرات</div>
+        <div class="control-group">
+          <label>الحمض <span id="acid-lbl">HCl — حمض قوي</span></label>
+          <select id="acid-sel" onchange="updateSim()">
+            <option value="strong">HCl — حمض قوي</option>
+            <option value="weak">CH₃COOH — حمض ضعيف</option>
+            <option value="h2so4">H₂SO₄ — ثنائي القاعدة</option>
+          </select>
+        </div>
+        <div class="control-group">
+          <label>تركيز الحمض (M) <span id="conc-lbl">0.10 M</span></label>
+          <input type="range" id="conc-acid" min="0.05" max="1.0" step="0.05" value="0.1" oninput="updateSim()">
+        </div>
+        <div class="control-group">
+          <label>حجم NaOH 0.1M المُضاف <span id="vol-lbl">0 mL</span></label>
+          <input type="range" id="vol-base" min="0" max="60" step="1" value="0" oninput="updateSim()">
+        </div>
+        <div class="control-group">
+          <label>المؤشر الكيميائي <span></span></label>
+          <select id="ind-sel" onchange="updateSim()">
+            <option value="none">بدون مؤشر</option>
+            <option value="phenol">فينول فثالين (8.2–10)</option>
+            <option value="methyl">برتقالي الميثيل (3.1–4.4)</option>
+            <option value="litmus">عباد الشمس (6–8)</option>
+          </select>
+        </div>
+        <div class="eq-box" id="eq-box">HCl + NaOH → NaCl + H₂O</div>
+        <div class="btn-row">
+          <button class="btn-run" onclick="runTitration()">▶ تشغيل المعايرة</button>
+          <button class="btn-secondary" onclick="resetSim()">↺ إعادة</button>
+        </div>
+      </div>
+
+      <!-- Beaker -->
+      <div class="beaker-panel">
+        <svg width="170" height="230" viewBox="0 0 170 230" style="overflow:visible;">
+          <defs>
+            <clipPath id="bc"><rect x="20" y="30" width="130" height="185" rx="10"/></clipPath>
+          </defs>
+          <!-- beaker body -->
+          <rect x="20" y="30" width="130" height="185" rx="10" fill="none" stroke="#b0bec5" stroke-width="2.5"/>
+          <!-- solution -->
+          <rect id="sol" x="21" y="120" width="128" height="94" clip-path="url(#bc)" fill="#B5D4F4" opacity="0.55"/>
+          <!-- pH text inside -->
+          <text id="bph" x="85" y="170" text-anchor="middle" font-size="26" font-weight="600" font-family="JetBrains Mono, monospace" fill="#185FA5">7.0</text>
+          <text x="85" y="190" text-anchor="middle" font-size="11" fill="#8896aa">pH</text>
+          <!-- rim -->
+          <line x1="5" y1="30" x2="30" y2="30" stroke="#b0bec5" stroke-width="2"/>
+          <line x1="140" y1="30" x2="165" y2="30" stroke="#b0bec5" stroke-width="2"/>
+          <text x="85" y="22" text-anchor="middle" font-size="10" fill="#8896aa">50 mL حمض</text>
+          <!-- bubbles -->
+          <circle id="bub1" cx="45" cy="145" r="3.5" fill="none" stroke="#B5D4F4" stroke-width="1.5" opacity="0"/>
+          <circle id="bub2" cx="85" cy="135" r="2.5" fill="none" stroke="#B5D4F4" stroke-width="1.5" opacity="0"/>
+          <circle id="bub3" cx="120" cy="150" r="4" fill="none" stroke="#B5D4F4" stroke-width="1.5" opacity="0"/>
+          <!-- drop animation -->
+          <ellipse id="drop" cx="85" cy="10" rx="4" ry="6" fill="#1D9E75" opacity="0"/>
+        </svg>
+
+        <div class="ph-readout">
+          <div class="ph-big" id="ph-val" style="color:#185FA5;">7.00</div>
+          <div class="ph-lbl">قيمة pH الحالية</div>
+        </div>
+
+        <div class="ph-scale" style="width:100%;">
+          <div style="font-size:11px;color:var(--text-3);text-align:center;margin-bottom:4px;">مقياس pH</div>
+          <div class="ph-bar">
+            <div class="ph-pointer" id="ph-ptr" style="left:50%;"></div>
+          </div>
+          <div class="ph-scale-nums">
+            <span>0</span><span>4</span><span>7</span><span>10</span><span>14</span>
+          </div>
+        </div>
+
+        <div id="obs" style="width:100%;"></div>
+      </div>
+    </div>
+
+    <!-- Curve -->
+    <div class="curve-wrap">
+      <div class="curve-title">منحنى المعايرة — Titration Curve</div>
+      <canvas id="curve" height="140"></canvas>
+    </div>
+
+    <!-- Metrics -->
+    <div class="metrics-row" style="margin-top:1rem;">
+      <div class="metric-card"><div class="metric-val" id="m-eq">25</div><div class="metric-lbl">نقطة التكافؤ (mL)</div></div>
+      <div class="metric-card"><div class="metric-val" id="m-co">0.10</div><div class="metric-lbl">تركيز الحمض (M)</div></div>
+      <div class="metric-card"><div class="metric-val" id="m-sl">NaCl</div><div class="metric-lbl">الملح الناتج</div></div>
+      <div class="metric-card"><div class="metric-val" id="m-ty">قوي/قوي</div><div class="metric-lbl">نوع التفاعل</div></div>
+    </div>
+
+    <div class="feedback info visible" id="sim-hint">
+      <span class="feedback-icon">💡</span>
+      <span>حرّك شريط "حجم NaOH" ببطء — لاحظ القفزة المفاجئة في pH قرب نقطة التكافؤ.</span>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn-primary" onclick="goPhase(2)">انتقل للتحدي الختامي →</button>
+      <button class="btn-secondary" onclick="goPhase(0)">← نواتج التعلم</button>
+    </div>
+  </div>
+
+  <!-- ══ PHASE 2: FINAL DESIGN CHALLENGE ══ -->
+  <div class="section" id="sec2">
+    <div class="scenario">
+      <div class="scenario-tag">🏆 التحدي الختامي — عيّنة مجهولة</div>
+      <p>وصلت إلى المختبر <strong>عيّنة مجهولة الهوية</strong>. مهمتك: استخدم أدوات المعايرة لتحديد <strong>نوع الحمض</strong> (قوي أم ضعيف) و<strong>تركيزه التقريبي</strong> — دون أن تعرف الإجابة مسبقًا، تمامًا كما يفعل الكيميائي في الواقع.</p>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🧪 معايرة العيّنة المجهولة</div>
+      <div class="sim-grid">
+        <div class="card">
+          <div class="control-group">
+            <label>حجم NaOH 0.1M المُضاف <span id="chal-vol-lbl">0 mL</span></label>
+            <input type="range" id="chal-vol" min="0" max="60" step="1" value="0" oninput="updateChallengeSim()">
+          </div>
+          <div class="feedback info visible">
+            <span class="feedback-icon">🎲</span>
+            <span id="chal-sample-note">عيّنة مجهولة جاهزة — حرّك الشريط ولاحظ سلوك pH.</span>
+          </div>
+          <div class="btn-row">
+            <button class="btn-secondary" onclick="newChallengeSample()">↻ عيّنة مجهولة جديدة (محاولات غير محدودة)</button>
+          </div>
+        </div>
+
+        <div class="beaker-panel">
+          <svg width="170" height="230" viewBox="0 0 170 230" style="overflow:visible;">
+            <defs><clipPath id="chal-bc"><rect x="20" y="30" width="130" height="185" rx="10"/></clipPath></defs>
+            <rect x="20" y="30" width="130" height="185" rx="10" fill="none" stroke="#b0bec5" stroke-width="2.5"/>
+            <rect id="chal-sol" x="21" y="120" width="128" height="94" clip-path="url(#chal-bc)" fill="#fca5a5" opacity="0.55"/>
+            <text id="chal-bph" x="85" y="170" text-anchor="middle" font-size="26" font-weight="600" font-family="JetBrains Mono, monospace" fill="#185FA5">7.0</text>
+            <text x="85" y="190" text-anchor="middle" font-size="11" fill="#8896aa">pH</text>
+            <line x1="5" y1="30" x2="30" y2="30" stroke="#b0bec5" stroke-width="2"/>
+            <line x1="140" y1="30" x2="165" y2="30" stroke="#b0bec5" stroke-width="2"/>
+            <text x="85" y="22" text-anchor="middle" font-size="10" fill="#8896aa">50 mL عيّنة مجهولة</text>
+          </svg>
+          <div class="ph-readout">
+            <div class="ph-big" id="chal-ph-val" style="color:#185FA5;">7.00</div>
+            <div class="ph-lbl">قراءة pH-meter (تتضمن ضجيج قياس واقعي ±1.5٪)</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="curve-wrap">
+        <div class="curve-title">منحنى المعايرة — العيّنة المجهولة</div>
+        <canvas id="chal-curve" height="140"></canvas>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🔍 حدد إجابتك</div>
+      <div class="sim-grid">
+        <div class="control-group">
+          <label>نوع الحمض في العيّنة</label>
+          <select id="chal-answer-type">
+            <option value="">— اختر —</option>
+            <option value="strong">حمض قوي</option>
+            <option value="weak">حمض ضعيف</option>
+          </select>
+        </div>
+        <div class="control-group">
+          <label>التركيز التقريبي (مول/لتر) — هامش قبول ±10٪</label>
+          <input type="number" id="chal-answer-conc" step="0.01" min="0" placeholder="مثال: 0.15">
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn-primary" onclick="checkChallengeAnswer()">✓ تحقق من إجابتي</button>
+      </div>
+      <div id="chal-feedback"></div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn-primary" id="chal-next-btn" onclick="goPhase(3)" disabled>انتقل للتقييم →</button>
+      <button class="btn-secondary" onclick="goPhase(1)">← المحاكاة</button>
+    </div>
+  </div>
+
+  <!-- ══ PHASE 3: QUIZ ══ -->
+  <div class="section" id="sec3">
+    <div class="card">
+      <div class="card-title">تقييم فوري — أجب بناءً على ما لاحظته</div>
+      <div id="quiz-wrap"></div>
+    </div>
+    <div class="card" id="score-card" style="display:none;">
+      <div class="score-wrap">
+        <div id="score-ring" class="score-ring ring-hi"></div>
+        <div class="score-msg" id="score-msg"></div>
+        <div class="score-sub" id="score-sub"></div>
+        <div class="btn-row" style="justify-content:center;margin-top:1.25rem;">
+          <button class="btn-primary" onclick="goPhase(4)">دمج في Moodle →</button>
+          <button class="btn-secondary" onclick="resetQuiz()">↺ إعادة المحاولة</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ PHASE 4: MOODLE ══ -->
+  <div class="section" id="sec4">
+    <div class="scenario">
+      <div class="scenario-tag">🏛️ دمج المعمل في Moodle LMS</div>
+      <p>هذا المعمل مُصمَّم للتضمين الكامل داخل Moodle عبر معيار SCORM 2004 أو LTI 1.3، مع دعم xAPI لتتبع كل تفاعل دقيق للطالب.</p>
+    </div>
+
+    <div class="card">
+      <div class="card-title">بروتوكولات الدمج</div>
+      <div class="moodle-grid">
+        <div class="moodle-card">
+          <span class="moodle-tag mt-scorm">SCORM 2004</span>
+          <h4>حزمة المحتوى</h4>
+          <p>يُصدَّر كحزمة SCORM — يُرفع مباشرةً على Moodle، يحفظ تقدم الطالب ودرجاته تلقائياً.</p>
+        </div>
+        <div class="moodle-card">
+          <span class="moodle-tag mt-lti">LTI 1.3</span>
+          <h4>ربط خارجي</h4>
+          <p>يُضاف كـ External Tool — يدعم SSO وGrade Passback ومناسب للخوادم الجامعية.</p>
+        </div>
+        <div class="moodle-card">
+          <span class="moodle-tag mt-xapi">xAPI / Tin Can</span>
+          <h4>تتبع التعلم</h4>
+          <p>كل تفاعل يُرسَل إلى LRS — من ضبط التركيز حتى تحديد نقطة التكافؤ.</p>
+        </div>
+        <div class="moodle-card">
+          <span class="moodle-tag mt-grade">Gradebook</span>
+          <h4>درجات فورية</h4>
+          <p>الدرجة ترسل تلقائياً لسجل الدرجات مع إمكانية ضبط الوزن في المقرر.</p>
+        </div>
+        <div class="moodle-card">
+          <span class="moodle-tag mt-adapt">Adaptive</span>
+          <h4>مسارات تكيفية</h4>
+          <p>باستخدام Completion Rules — يُفتح مستوى أصعب بعد إتقان الطالب للمستوى الحالي.</p>
+        </div>
+        <div class="moodle-card">
+          <span class="moodle-tag mt-analytics">Analytics</span>
+          <h4>لوحة المحاضر</h4>
+          <p>بيانات كل طالب: وقت التفاعل، عدد المحاولات، الأخطاء الشائعة.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">خارطة التطوير والتوسع</div>
+      <ul class="roadmap">
+        <li><span class="rd-dot" style="background:var(--blue-mid);"></span><div><strong>المستوى 1 — الحالي:</strong> محاكاة 2D للمعايرة مع تقييم فوري وتكامل SCORM</div></li>
+        <li><span class="rd-dot" style="background:var(--teal);"></span><div><strong>المستوى 2 — المخطط:</strong> تجارب المحاليل العازلة والكهربائية والتخفيف</div></li>
+        <li><span class="rd-dot" style="background:var(--amber);"></span><div><strong>المستوى 3 — متقدم:</strong> محاكاة ثلاثية الأبعاد عبر WebGL وتجربة AR/VR</div></li>
+        <li><span class="rd-dot" style="background:var(--purple);"></span><div><strong>المستوى 4 — ذكاء اصطناعي:</strong> مساعد AI يُرشد بأسئلة Socratic مخصصة لأخطاء كل طالب</div></li>
+      </ul>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn-secondary" onclick="goPhase(0)">← البداية</button>
+    </div>
+  </div>
+
+</div><!-- /main -->
+
+<!-- BOTTOM NAV (mobile) -->
+<div class="bottom-nav">
+  <div class="bottom-nav-inner">
+    <button class="bn-btn active" onclick="goPhase(0)" id="bn0">
+      <span class="bn-icon">🎯</span><span class="bn-label">نواتج</span>
+    </button>
+    <button class="bn-btn" onclick="goPhase(1)" id="bn1">
+      <span class="bn-icon">🔬</span><span class="bn-label">محاكاة</span>
+    </button>
+    <button class="bn-btn" onclick="goPhase(2)" id="bn2">
+      <span class="bn-icon">🏆</span><span class="bn-label">تحدي</span>
+    </button>
+    <button class="bn-btn" onclick="goPhase(3)" id="bn3">
+      <span class="bn-icon">📝</span><span class="bn-label">تقييم</span>
+    </button>
+    <button class="bn-btn" onclick="goPhase(4)" id="bn4">
+      <span class="bn-icon">🏛️</span><span class="bn-label">Moodle</span>
+    </button>
+  </div>
+</div>
+
+<script>
+/* ─── DATA ─── */
+const ACIDS = {
+  strong: { name:"HCl",      eq:"HCl + NaOH → NaCl + H₂O",           salt:"NaCl",     type:"قوي/قوي",       eqVol:25 },
+  weak:   { name:"CH₃COOH", eq:"CH₃COOH + NaOH → CH₃COONa + H₂O",  salt:"CH₃COONa", type:"ضعيف/قوي",      eqVol:25 },
+  h2so4:  { name:"H₂SO₄",   eq:"H₂SO₄ + 2NaOH → Na₂SO₄ + 2H₂O",    salt:"Na₂SO₄",   type:"ثنائي القاعدة", eqVol:50 }
+};
+const INDS = {
+  none:   { range:null },
+  phenol: { range:[8.2,10],  color:"#D4537E" },
+  methyl: { range:[3.1,4.4], color:"#E24B4A" },
+  litmus: { range:[6,8],     color:"#534AB7" }
+};
+const QUESTIONS = [
+  {
+    level:"تذكّر",
+    q:"عند إضافة NaOH إلى HCl عند نقطة التكافؤ، ما قيمة pH المتوقعة؟",
+    opts:["pH = 7","pH = 3","pH = 11","pH = 1"],
+    ans:0,
+    exp:"عند تفاعل حمض قوي مع قاعدة قوية ينتج ملح محايد (NaCl) وماء — قيمة pH = 7 عند نقطة التكافؤ."
+  },
+  {
+    level:"فهم",
+    q:"لماذا يتغير pH بشكل مفاجئ جداً قرب نقطة التكافؤ؟",
+    opts:["لأن المحلول يسخن","لأن كميات ضئيلة من NaOH تُغير [H⁺] بشكل كبير جداً","لأن الملح يتحلل","لأن الإنزيمات تتفاعل"],
+    ans:1,
+    exp:"قرب التكافؤ، تركيز الحمض قريب من الصفر، فأي إضافة صغيرة من القاعدة تُغير [H⁺] بنسبة هائلة → قفزة ضخمة في pH."
+  },
+  {
+    level:"تطبيق",
+    q:"في معايرة H₂SO₄ مع NaOH 0.1M — كم حجم NaOH اللازم لمعادلة 50mL من H₂SO₄ 0.1M؟",
+    opts:["25 mL","50 mL","100 mL","12.5 mL"],
+    ans:2,
+    exp:"H₂SO₄ ثنائي القاعدة: 50×0.1×2 = 10 mmol → يحتاج 100 mL من NaOH 0.1M."
+  },
+  {
+    level:"تحليل",
+    q:"عند مقارنة منحنى معايرة HCl (حمض قوي) بمنحنى معايرة CH₃COOH (حمض ضعيف) بنفس التركيز — لماذا تبدأ منحنى الحمض الضعيف بقيمة pH أعلى، وتظهر فيه منطقة مسطحة (منطقة تنظيم) قبل نقطة التكافؤ؟",
+    opts:[
+      "لأن الحمض الضعيف لا يتفكك كليًا، فتركيز H⁺ الابتدائي أقل، وتكوّن مزيج الحمض/قاعدته المرافقة يقاوم تغيّر pH",
+      "لأن الحمض الضعيف أثقل جزيئيًا من الحمض القوي",
+      "لأن NaOH يتفاعل بسرعة أقل مع الأحماض الضعيفة",
+      "لا يوجد فرق حقيقي، والمنحنيان متطابقان دائمًا"
+    ],
+    ans:0,
+    exp:"الحمض الضعيف يتفكك جزئيًا فقط (Ka صغيرة)، فـ[H⁺] الابتدائي أقل من حمض قوي بنفس التركيز. مع تقدم المعايرة، يتكوّن مزيج (حمض ضعيف + قاعدته المرافقة) الذي يُنتج محلولًا منظمًا (Buffer) يقاوم التغيّر الحاد في pH — وهذا يفسّر المنطقة شبه المسطحة قبل القفزة النهائية."
+  },
+  {
+    level:"تقييم",
+    q:"أيّ مؤشر تختار لمعايرة CH₃COOH مع NaOH (pH التكافؤ ≈ 9.25)؟",
+    opts:["برتقالي الميثيل (3.1–4.4)","فينول فثالين (8.2–10)","عباد الشمس (6–8)","أيٌّ منها مناسب"],
+    ans:1,
+    exp:"فينول فثالين (8.2–10) الأنسب لأن مجال تغيّره يتضمن pH = 9.25 — نقطة التكافؤ الفعلية لهذا التفاعل."
+  },
+  {
+    level:"إبداع",
+    q:"لديك عيّنتان مجهولتا الهوية: إحداهما حمض والأخرى قد تكون حمضًا أحادي القاعدة أو ثنائي القاعدة. صمّم خطوة عملية واحدة (باستخدام ما تعلمته عن حجم القاعدة اللازم للتعادل) تُميّز بها بين الاثنتين دون معرفة اسمهما الكيميائي.",
+    opts:[
+      "قارن حجم NaOH اللازم للوصول لنقطة التكافؤ بالنسبة لنفس كمية الحمض ونفس التركيز؛ الحمض ثنائي القاعدة يحتاج ضعف الحجم تقريبًا",
+      "قارن لون المحلول قبل إضافة أي قاعدة",
+      "قِس درجة حرارة الغرفة أثناء التجربة",
+      "استخدم كمية أكبر من الماء لتخفيف العيّنة"
+    ],
+    ans:0,
+    exp:"الحمض ثنائي القاعدة (مثل H₂SO₄) يحرر بروتونين لكل جزيء، فيحتاج ضعف كمية القاعدة تقريبًا للوصول لنقطة التكافؤ مقارنةً بحمض أحادي القاعدة بنفس عدد المولات — وهذا مبدأ عملي حقيقي يُستخدم لتحديد نوع الحمض دون معرفة هويته مسبقًا، وهو جوهر ما فعلته في التحدي الختامي."
+  }
+];
+
+/* ─── STATE ─── */
+let animInterval = null;
+let curQ = 0, score = 0;
+const done = [true,false,false,false,false];
+const STAGE_COUNT = 5;
+
+/* ─── PHASE NAVIGATION ─── */
+// قفل تسلسلي: لا يمكن الانتقال لمرحلة إلا بعد إتمام التي تسبقها مباشرة
+// (باستثناء المرحلة صفر، المتاحة دائمًا كنقطة انطلاق).
+function goPhase(n) {
+  const curVisible = document.querySelector('.section.visible');
+  const curIdx = curVisible ? Number(curVisible.id.replace('sec','')) : 0;
+  const goingBackOrSame = n <= curIdx;
+  if (!goingBackOrSame && n > 0 && !done[n-1]) {
+    alert('أكمل المرحلة الحالية أولًا قبل الانتقال للمرحلة التالية.');
+    return;
+  }
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('visible'));
+  document.getElementById('sec'+n).classList.add('visible');
+
+  ['np','bn'].forEach(prefix => {
+    for(let i=0;i<STAGE_COUNT;i++){
+      const el = document.getElementById(prefix+i);
+      if(!el) continue;
+      el.classList.remove('active','done');
+      if(i===n) el.classList.add('active');
+      else if(done[i]) el.classList.add('done');
+    }
+  });
+
+  document.getElementById('cur-phase').textContent = n+1;
+  document.getElementById('prog').style.width = ((n+1)/STAGE_COUNT*100)+'%';
+
+  if(n===1){ updateSim(); done[1]=true; }
+  if(n===2){ if(!window.__chalInit){ newChallengeSample(); window.__chalInit = true; } }
+  if(n===3){ renderQ(); }
+  if(n===4){ done[4]=true; }
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+/* ─── pH CALCULATION ─── */
+function calcPH(type, conc, vol) {
+  const vA=50, cB=0.1;
+  const eqV = ACIDS[type].eqVol;
+  const mA = conc * vA/1000 * (type==='h2so4'?2:1);
+  const mB = cB * vol/1000;
+  const tV = (vA+vol)/1000;
+
+  if(vol < eqV*0.97){
+    if(type==='strong'||type==='h2so4'){
+      const ex = Math.max((mA-mB)/tV, 1e-14);
+      return Math.max(0,-Math.log10(ex));
+    } else {
+      if(mB<0.0001) return 2.87;
+      const Ka=1.8e-5;
+      const r=mB/(mA-mB);
+      return parseFloat((-Math.log10(Ka)+Math.log10(r)).toFixed(2));
+    }
+  } else if(vol > eqV*1.03){
+    const ex = Math.max((mB-mA)/tV,1e-14);
+    return Math.min(14,14+Math.log10(ex));
+  } else {
+    return type==='weak' ? 9.25 : 7.0;
+  }
+}
+
+/* ─── COLOR ─── */
+function phColor(ph){
+  if(ph<2)  return '#A32D2D';
+  if(ph<4)  return '#E24B4A';
+  if(ph<5)  return '#EF9F27';
+  if(ph<6)  return '#C0DD97';
+  if(ph<6.8)return '#639922';
+  if(ph<7.2)return '#1D9E75';
+  if(ph<8)  return '#5DCAA5';
+  if(ph<9)  return '#85B7EB';
+  if(ph<11) return '#378ADD';
+  if(ph<12) return '#7F77DD';
+  return '#3C3489';
+}
+
+/* ─── UPDATE SIM ─── */
+function updateSim(){
+  const type  = document.getElementById('acid-sel').value;
+  const vol   = parseFloat(document.getElementById('vol-base').value);
+  const conc  = parseFloat(document.getElementById('conc-acid').value);
+  const ind   = document.getElementById('ind-sel').value;
+  const acid  = ACIDS[type];
+
+  document.getElementById('acid-lbl').textContent = acid.name;
+  document.getElementById('conc-lbl').textContent = conc.toFixed(2)+' M';
+  document.getElementById('vol-lbl').textContent  = Math.round(vol)+' mL';
+  document.getElementById('eq-box').textContent   = acid.eq;
+  document.getElementById('m-eq').textContent     = acid.eqVol;
+  document.getElementById('m-co').textContent     = conc.toFixed(2);
+  document.getElementById('m-sl').textContent     = acid.salt;
+  document.getElementById('m-ty').textContent     = acid.type;
+
+  const ph  = parseFloat(calcPH(type,conc,vol).toFixed(2));
+  const col = phColor(ph);
+
+  // ضجيج قياس واقعي ±1.5٪ على القراءة المعروضة فقط (يحاكي عدم دقة جهاز pH-meter الحقيقي)،
+  // بينما يبقى المنحنى البياني ونقاط الحساب الداخلية معتمدة على القيمة النظرية الدقيقة.
+  const noise = ph>0 ? (Math.random()*2-1) * ph * 0.015 : 0;
+  const displayPh = Math.max(0, Math.min(14, ph + noise));
+
+  document.getElementById('ph-val').textContent = displayPh.toFixed(2);
+  document.getElementById('ph-val').style.color = col;
+  document.getElementById('bph').textContent    = displayPh.toFixed(1);
+  document.getElementById('bph').setAttribute('fill',col);
+
+  // pointer (left=0 → pH=0, left=100% → pH=14)
+  const pct = Math.max(0,Math.min(100,(displayPh/14)*100));
+  document.getElementById('ph-ptr').style.left = pct+'%';
+
+  // solution color
+  let sColor = col;
+  const indObj = INDS[ind];
+  if(indObj.range && ph>=indObj.range[0] && ph<=indObj.range[1]) sColor=indObj.color;
+  const sol = document.getElementById('sol');
+  sol.setAttribute('fill',sColor);
+  sol.setAttribute('opacity','0.62');
+  const fH = Math.min(180, 20+vol*2.6);
+  sol.setAttribute('y', 215-fH);
+  sol.setAttribute('height', fH);
+
+  // bubbles
+  const showB = (ph<2.5||ph>12) && vol>3;
+  ['bub1','bub2','bub3'].forEach(id=>{
+    const b=document.getElementById(id);
+    b.setAttribute('stroke',sColor);
+    b.setAttribute('opacity',showB?'0.65':'0');
+  });
+
+  // beaker color text
+  document.getElementById('bph').setAttribute('fill', ph<7?'#185FA5':'#0F6E56');
+
+  // observation feedback
+  let obs='';
+  if(ph<2.5)       obs='<div class="feedback danger visible" style="margin-top:6px;font-size:12px;"><span class="feedback-icon">⚠️</span><span>بيئة حمضية قوية — pH < 2.5 — خطر تآكل</span></div>';
+  else if(ph>12)   obs='<div class="feedback danger visible" style="margin-top:6px;font-size:12px;"><span class="feedback-icon">⚠️</span><span>بيئة قاعدية قوية — خطر على الأنسجة</span></div>';
+  else if(Math.abs(ph-7)<0.25) obs='<div class="feedback success visible" style="margin-top:6px;font-size:12px;"><span class="feedback-icon">✅</span><span>نقطة التكافؤ — تعادل كامل!</span></div>';
+  document.getElementById('obs').innerHTML=obs;
+
+  drawCurve(type,conc,vol);
+}
+
+/* ─── DRAW CURVE ─── */
+function drawCurve(type,conc,curVol,canvasId='curve'){
+  const canvas=document.getElementById(canvasId);
+  const dpr=window.devicePixelRatio||1;
+  canvas.width=canvas.offsetWidth*dpr;
+  canvas.height=140*dpr;
+  const ctx=canvas.getContext('2d');
+  ctx.scale(dpr,dpr);
+  const W=canvas.offsetWidth, H=140;
+  const p={t:10,r:14,b:28,l:34};
+  const w=W-p.l-p.r, h=H-p.t-p.b;
+  ctx.clearRect(0,0,W,H);
+
+  // grid
+  ctx.strokeStyle='rgba(10,37,64,0.07)'; ctx.lineWidth=0.5;
+  for(let i=0;i<=4;i++){
+    const y=p.t+(h/4)*i;
+    ctx.beginPath();ctx.moveTo(p.l,y);ctx.lineTo(p.l+w,y);ctx.stroke();
+  }
+  // labels
+  ctx.fillStyle='#8896aa';ctx.font='10px IBM Plex Sans Arabic, sans-serif';
+  ctx.textAlign='right';
+  [0,4,7,10,14].forEach(v=>{
+    const y=p.t+h-(v/14)*h;
+    ctx.fillText(v,p.l-4,y+3);
+  });
+  ctx.textAlign='center';
+  [0,10,20,30,40,50,60].forEach((v,i)=>{
+    ctx.fillText(v,p.l+(i/6)*w,p.t+h+16);
+  });
+
+  // curve
+  const pts=[];
+  for(let v=0;v<=60;v+=0.5){
+    pts.push({x:v,y:Math.min(14,Math.max(0,calcPH(type,conc,v)))});
+  }
+  const grad=ctx.createLinearGradient(p.l,0,p.l+w,0);
+  grad.addColorStop(0,'#E24B4A');
+  grad.addColorStop(0.38,'#EF9F27');
+  grad.addColorStop(0.5,'#1D9E75');
+  grad.addColorStop(0.62,'#378ADD');
+  grad.addColorStop(1,'#534AB7');
+  ctx.beginPath();
+  ctx.lineWidth=2.5;
+  pts.forEach((pt,i)=>{
+    const x=p.l+(pt.x/60)*w;
+    const y=p.t+h-(pt.y/14)*h;
+    i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+  });
+  ctx.strokeStyle=grad; ctx.stroke();
+
+  // current point
+  const curPH=Math.min(14,Math.max(0,calcPH(type,conc,curVol)));
+  const cx=p.l+(curVol/60)*w;
+  const cy=p.t+h-(curPH/14)*h;
+  ctx.beginPath();ctx.arc(cx,cy,6,0,Math.PI*2);
+  ctx.fillStyle='#fff';ctx.fill();
+  ctx.strokeStyle='#185FA5';ctx.lineWidth=2.5;ctx.stroke();
+  ctx.fillStyle='#185FA5';ctx.font='bold 10px IBM Plex Sans Arabic, sans-serif';
+  ctx.textAlign='center';
+  ctx.fillText('pH='+curPH.toFixed(1),Math.min(cx,W-30),cy-10);
+
+  // equivalence line
+  const eqV=ACIDS[type].eqVol;
+  const eqX=p.l+(eqV/60)*w;
+  ctx.setLineDash([4,4]);
+  ctx.strokeStyle='rgba(10,37,64,0.2)';ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(eqX,p.t);ctx.lineTo(eqX,p.t+h);ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle='#8896aa';ctx.font='10px IBM Plex Sans Arabic, sans-serif';
+  ctx.textAlign='center';
+  ctx.fillText('Veq',eqX,p.t+h+26);
+}
+
+/* ─── TITRATION ANIMATION ─── */
+function runTitration(){
+  let v=0;
+  document.getElementById('vol-base').value=0;
+  if(animInterval) clearInterval(animInterval);
+  animInterval=setInterval(()=>{
+    v+=1;
+    document.getElementById('vol-base').value=v;
+    updateSim();
+    if(v>=60){ clearInterval(animInterval);animInterval=null; }
+  },70);
+}
+function resetSim(){
+  if(animInterval){clearInterval(animInterval);animInterval=null;}
+  document.getElementById('vol-base').value=0;
+  document.getElementById('conc-acid').value=0.1;
+  document.getElementById('acid-sel').value='strong';
+  document.getElementById('ind-sel').value='none';
+  updateSim();
+}
+
+/* ─── FINAL CHALLENGE: UNKNOWN SAMPLE ─── */
+// حالة العيّنة المجهولة الحالية — نوع عشوائي (قوي/ضعيف) وتركيز عشوائي بين 0.05 و0.35 مول/لتر.
+// "محاولات غير محدودة": يمكن توليد عيّنة جديدة والمحاولة مرارًا كما يقتضي معيار القالب.
+let challengeSample = { type: 'strong', conc: 0.1 };
+
+function newChallengeSample(){
+  challengeSample = {
+    type: Math.random() < 0.5 ? 'strong' : 'weak',
+    conc: Math.round((0.05 + Math.random()*0.30) * 100) / 100
+  };
+  document.getElementById('chal-vol').value = 0;
+  document.getElementById('chal-answer-type').value = '';
+  document.getElementById('chal-answer-conc').value = '';
+  document.getElementById('chal-feedback').innerHTML = '';
+  document.getElementById('chal-sample-note').textContent = 'عيّنة مجهولة جديدة جاهزة — حرّك الشريط ولاحظ سلوك pH والمنحنى.';
+  document.getElementById('chal-next-btn').disabled = true;
+  updateChallengeSim();
+}
+
+function updateChallengeSim(){
+  const vol = parseFloat(document.getElementById('chal-vol').value);
+  document.getElementById('chal-vol-lbl').textContent = Math.round(vol)+' mL';
+
+  const ph = parseFloat(calcPH(challengeSample.type, challengeSample.conc, vol).toFixed(2));
+  const col = phColor(ph);
+  const noise = ph>0 ? (Math.random()*2-1) * ph * 0.015 : 0;
+  const displayPh = Math.max(0, Math.min(14, ph + noise));
+
+  document.getElementById('chal-ph-val').textContent = displayPh.toFixed(2);
+  document.getElementById('chal-ph-val').style.color = col;
+  document.getElementById('chal-bph').textContent = displayPh.toFixed(1);
+  document.getElementById('chal-bph').setAttribute('fill', col);
+
+  const sol = document.getElementById('chal-sol');
+  sol.setAttribute('fill', col);
+  const fH = Math.min(180, 20+vol*2.6);
+  sol.setAttribute('y', 215-fH);
+  sol.setAttribute('height', fH);
+
+  // منحنى العيّنة المجهولة يُرسم بنفس محرك المنحنى الأصلي، على عنصر كانفاس مستقل
+  drawCurve(challengeSample.type, challengeSample.conc, vol, 'chal-curve');
+}
+
+function checkChallengeAnswer(){
+  const typeGuess = document.getElementById('chal-answer-type').value;
+  const concGuess = parseFloat(document.getElementById('chal-answer-conc').value);
+  const fb = document.getElementById('chal-feedback');
+
+  if(!typeGuess || isNaN(concGuess) || concGuess <= 0){
+    fb.innerHTML = '<div class="feedback danger visible"><span class="feedback-icon">⚠️</span><span>أكمل الحقلين قبل التحقق: نوع الحمض والتركيز التقريبي.</span></div>';
+    return;
+  }
+
+  const typeOk = typeGuess === challengeSample.type;
+  const tolerance = challengeSample.conc * 0.10;
+  const concOk = Math.abs(concGuess - challengeSample.conc) <= tolerance;
+
+  if(typeOk && concOk){
+    fb.innerHTML = `<div class="feedback success visible"><span class="feedback-icon">✅</span><span>إجابة صحيحة! العيّنة كانت حمضًا ${challengeSample.type==='strong'?'قويًا':'ضعيفًا'} بتركيز ${challengeSample.conc.toFixed(2)} مول/لتر — ضمن هامش القبول ±10٪. أحسنت في تفسير سلوك المنحنى ونقطة التكافؤ.</span></div>`;
+    done[2] = true;
+    document.getElementById('chal-next-btn').disabled = false;
+    ['np2','bn2'].forEach(id=>document.getElementById(id)?.classList.add('done'));
+  } else {
+    let reason = '';
+    if(!typeOk) reason += 'نوع الحمض غير مطابق — راجع شكل المنحنى: هل بدأ من pH منخفض جدًا (قوي) أم أعلى قليلًا مع منطقة شبه مسطحة (ضعيف)؟ ';
+    if(!concOk) reason += 'التركيز خارج هامش ±10٪ — استخدم نقطة التكافؤ (حيث تحدث القفزة الحادة في pH) لحساب التركيز من كمية القاعدة اللازمة للتعادل.';
+    fb.innerHTML = `<div class="feedback danger visible"><span class="feedback-icon">🔄</span><span>ليست إجابة دقيقة بعد. ${reason} حاول مجددًا بنفس العيّنة، أو ولّد عيّنة جديدة.</span></div>`;
+  }
+}
+
+/* ─── QUIZ ─── */
+function renderQ(){
+  const wrap=document.getElementById('quiz-wrap');
+  document.getElementById('score-card').style.display='none';
+  wrap.style.display='block';
+  if(curQ>=QUESTIONS.length){ wrap.style.display='none'; showScore(); return; }
+  const q=QUESTIONS[curQ];
+  const letters=['أ','ب','ج','د'];
+  wrap.innerHTML=`
+    <div style="font-size:11px;color:var(--text-3);margin-bottom:8px;">سؤال ${curQ+1} من ${QUESTIONS.length}</div>
+    <div class="progress-track" style="margin-bottom:1rem;"><div class="progress-fill" style="background:linear-gradient(90deg,var(--blue-mid),var(--teal));width:${(curQ/QUESTIONS.length)*100}%"></div></div>
+    <div class="quiz-q">${q.q}</div>
+    <div class="quiz-opts">
+      ${q.opts.map((o,i)=>`<button class="quiz-opt" data-idx="${letters[i]}" onclick="answerQ(${i})" id="qo${i}">${o}</button>`).join('')}
+    </div>
+    <div class="feedback" id="qfb" style="margin-top:0.875rem;"></div>
+    <div id="qnext" style="margin-top:1rem;display:none;"></div>
+  `;
+}
+function answerQ(idx){
+  const q=QUESTIONS[curQ];
+  if(idx===q.ans) score++;
+  for(let i=0;i<q.opts.length;i++){
+    const btn=document.getElementById('qo'+i);
+    if(!btn) continue;
+    btn.disabled=true;
+    if(i===idx&&idx===q.ans) btn.className='quiz-opt correct';
+    else if(i===idx)          btn.className='quiz-opt wrong';
+    else if(i===q.ans)        btn.className='quiz-opt reveal';
+  }
+  const fb=document.getElementById('qfb');
+  fb.className='feedback '+(idx===q.ans?'success':'danger')+' visible';
+  fb.innerHTML=`<span class="feedback-icon">${idx===q.ans?'✅':'❌'}</span><span>${q.exp}</span>`;
+  const nxt=document.getElementById('qnext');
+  nxt.style.display='block';
+  nxt.innerHTML=curQ<QUESTIONS.length-1
+    ?`<button class="btn-primary" onclick="curQ++;renderQ()">السؤال التالي →</button>`
+    :`<button class="btn-primary" onclick="curQ++;renderQ()">عرض النتيجة →</button>`;
+}
+function showScore(){
+  const sc=document.getElementById('score-card');
+  sc.style.display='block';
+  const pct=Math.round((score/QUESTIONS.length)*100);
+  const ring=document.getElementById('score-ring');
+  ring.className='score-ring '+(pct>=75?'ring-hi':pct>=50?'ring-mid':'ring-lo');
+  ring.innerHTML=`<span>${pct}%</span><span style="font-size:13px;font-weight:400;">${score}/${QUESTIONS.length}</span>`;
+  document.getElementById('score-msg').textContent=pct>=75?'ممتاز — أتقنت مفاهيم المعايرة!':pct>=50?'جيد — راجع المحاكاة مجدداً':'تحتاج لمزيد من التدرب';
+  document.getElementById('score-sub').textContent=`أجبت على ${score} أسئلة صحيحة من أصل ${QUESTIONS.length}`;
+  done[3]=true; document.getElementById('np3').classList.add('done'); document.getElementById('bn3').classList.add('done');
+}
+function resetQuiz(){
+  curQ=0;score=0;
+  document.getElementById('score-card').style.display='none';
+  document.getElementById('quiz-wrap').style.display='block';
+  renderQ();
+}
+
+/* ─── INIT ─── */
+window.addEventListener('resize',()=>{
+  const t=document.getElementById('acid-sel').value; const c=parseFloat(document.getElementById('conc-acid').value); const v=parseFloat(document.getElementById('vol-base').value);
+  drawCurve(t,c,v);
+  if(window.__chalInit) drawCurve(challengeSample.type, challengeSample.conc, parseFloat(document.getElementById('chal-vol').value), 'chal-curve');
+});
+updateSim();
+</script>
+</body>
+</html>
